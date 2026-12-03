@@ -4,528 +4,80 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YouTube Downloader</title>
-  <style>
-    :root {
-      --bg: #0f0f0f;
-      --surface: #1a1a1a;
-      --surface2: #242424;
-      --border: #333;
-      --accent: #ff4444;
-      --accent-hover: #e03333;
-      --accent2: #4488ff;
-      --accent2-hover: #3377ee;
-      --text: #f0f0f0;
-      --text-muted: #888;
-      --error-bg: #2a1010;
-      --error-border: #aa2222;
-      --error-text: #ff8888;
-      --success-bg: #102a10;
-      --success-border: #22aa22;
-      --success-text: #88ff88;
-      --radius: 10px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 580px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    header {
-      text-align: center;
-    }
-
-    header h1 {
-      font-size: 1.8rem;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
-
-    header h1 span {
-      color: var(--accent);
-    }
-
-    header p {
-      color: var(--text-muted);
-      margin-top: 6px;
-      font-size: 0.9rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      display: block;
-      margin-bottom: 6px;
-    }
-
-    input[type="url"] {
-      width: 100%;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text);
-      font-size: 0.95rem;
-      padding: 12px 14px;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    input[type="url"]:focus {
-      border-color: var(--accent2);
-    }
-
-    input[type="url"]::placeholder {
-      color: var(--text-muted);
-    }
-
-    select {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text);
-      font-size: 0.95rem;
-      padding: 10px 14px;
-      outline: none;
-      cursor: pointer;
-      width: 100%;
-      transition: border-color 0.15s;
-    }
-
-    select:focus {
-      border-color: var(--accent2);
-    }
-
-    .buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 420px) {
-      .buttons {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    button {
-      border: none;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      padding: 13px 16px;
-      cursor: pointer;
-      transition: background 0.15s, opacity 0.15s, transform 0.1s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    #btnVideo {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    #btnVideo:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    #btnAudio {
-      background: var(--accent2);
-      color: #fff;
-    }
-
-    #btnAudio:hover:not(:disabled) {
-      background: var(--accent2-hover);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* Progress */
-    .progress-area {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .progress-area.hidden {
-      display: none;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      background: var(--surface2);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, var(--accent2), var(--accent));
-      animation: indeterminate 1.5s ease-in-out infinite;
-      width: 40%;
-    }
-
-    @keyframes indeterminate {
-      0%   { transform: translateX(-100%); }
-      100% { transform: translateX(350%); }
-    }
-
-    .status-text {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    /* Messages */
-    .message {
-      border-radius: 8px;
-      padding: 12px 14px;
-      font-size: 0.875rem;
-      line-height: 1.5;
-      display: none;
-    }
-
-    .message.visible {
-      display: block;
-    }
-
-    .message.error {
-      background: var(--error-bg);
-      border: 1px solid var(--error-border);
-      color: var(--error-text);
-    }
-
-    .message.success {
-      background: var(--success-bg);
-      border: 1px solid var(--success-border);
-      color: var(--success-text);
-    }
-
-    /* Preview */
-    #preview {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    #preview.visible {
-      display: flex;
-    }
-
-    #previewThumb {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
-      object-fit: cover;
-      background: var(--surface2);
-      display: block;
-    }
-
-    #previewTitle {
-      font-size: 0.95rem;
-      font-weight: 600;
-      line-height: 1.4;
-      color: var(--text);
-    }
-
-    #previewTitle.loading {
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-  </style>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
 </head>
-<body>
-  <div class="container">
+<body class="youtube">
+  <main class="app">
+    <div class="top">
+      <div class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></span>
+        Downloader
+      </div>
+      <nav class="tabs" aria-label="Platform">
+        <a href="/youtube" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.7 31.7 0 0 0 0 12a31.7 31.7 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.7 31.7 0 0 0 24 12a31.7 31.7 0 0 0-.5-5.8zM9.8 15.5v-7l6.1 3.5-6.1 3.5z"/></svg>
+          YouTube
+        </a>
+        <a href="/instagram">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 1.9a3.9 3.9 0 0 0-3.9 3.9v8.4a3.9 3.9 0 0 0 3.9 3.9h8.4a3.9 3.9 0 0 0 3.9-3.9V7.8a3.9 3.9 0 0 0-3.9-3.9H7.8zm8.9 1.5a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 1.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2z"/></svg>
+          Instagram
+        </a>
+      </nav>
+    </div>
 
-    <header>
-      <h1>YouTube <span>Downloader</span></h1>
-      <p>Download videos and audio from YouTube</p>
-    </header>
-
-    <div class="card">
+    <section class="card">
       <div>
-        <label for="urlInput">YouTube URL</label>
-        <input
-          type="url"
-          id="urlInput"
-          placeholder="https://www.youtube.com/watch?v=..."
-          autocomplete="off"
-          spellcheck="false"
-        />
+        <h1>YouTube</h1>
+        <p class="sub">Save any video as MP4 or its audio as MP3.</p>
       </div>
 
-      <div id="preview">
-        <img id="previewThumb" src="" alt="Video thumbnail" />
-        <div id="previewTitle" class="loading">Fetching title...</div>
+      <div>
+        <label for="urlInput">Video link</label>
+        <div class="field">
+          <input type="url" id="urlInput" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false" />
+          <button type="button" class="btn-ghost" id="btnPaste" title="Paste from clipboard">Paste</button>
+        </div>
+      </div>
+
+      <div id="preview" class="preview" aria-live="polite">
+        <img id="previewThumb" alt="" />
+        <div id="previewTitle" class="preview-title loading">Fetching title…</div>
       </div>
 
       <div>
-        <label for="qualitySelect">Video Quality</label>
+        <label for="qualitySelect">Video quality</label>
         <select id="qualitySelect">
-          <option value="1080p">1080p — Full HD</option>
-          <option value="720p" selected>720p — HD (recommended)</option>
-          <option value="480p">480p — SD</option>
-          <option value="best">Best Available</option>
+          <option value="1080p">1080p · Full HD</option>
+          <option value="720p" selected>720p · HD (recommended)</option>
+          <option value="480p">480p · SD</option>
+          <option value="best">Best available</option>
         </select>
       </div>
 
       <div class="buttons">
-        <button id="btnVideo" onclick="startDownload('video')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <button type="button" class="btn-primary" id="btnVideo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
           Download MP4
         </button>
-        <button id="btnAudio" onclick="startDownload('audio')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <button type="button" class="btn-secondary" id="btnAudio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
           Download MP3
         </button>
       </div>
 
-      <div class="progress-area hidden" id="progressArea">
-        <div class="progress-track">
-          <div class="progress-fill"></div>
-        </div>
-        <p class="status-text" id="statusText">Processing...</p>
+      <div class="progress hidden" id="progressArea">
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <p class="status-text" id="statusText">Processing…</p>
       </div>
 
-      <div class="message error" id="errorBox"></div>
-      <div class="message success" id="successBox"></div>
-    </div>
+      <div class="message error" id="errorBox" role="alert"></div>
+      <div class="message success" id="successBox" role="status"></div>
+    </section>
 
-  </div>
+    <p class="foot">Files are processed locally and never stored.</p>
+  </main>
 
-  <script>
-    function isValidYouTubeUrl(url) {
-      try {
-        const parsed = new URL(url);
-        return ['youtube.com', 'www.youtube.com', 'youtu.be', 'm.youtube.com']
-          .includes(parsed.hostname);
-      } catch {
-        return false;
-      }
-    }
-
-    function setLoading(isLoading, type) {
-      const btnVideo = document.getElementById('btnVideo');
-      const btnAudio = document.getElementById('btnAudio');
-      const progress = document.getElementById('progressArea');
-      const statusText = document.getElementById('statusText');
-
-      btnVideo.disabled = isLoading;
-      btnAudio.disabled = isLoading;
-      progress.classList.toggle('hidden', !isLoading);
-
-      if (isLoading) {
-        statusText.textContent = type === 'video'
-          ? 'Downloading video — this may take a while...'
-          : 'Downloading and converting to MP3...';
-      }
-    }
-
-    function showError(msg) {
-      const box = document.getElementById('errorBox');
-      box.textContent = msg;
-      box.classList.add('visible');
-      document.getElementById('successBox').classList.remove('visible');
-    }
-
-    function showSuccess(filename) {
-      const box = document.getElementById('successBox');
-      box.textContent = `Done! Saving "${filename}"`;
-      box.classList.add('visible');
-      document.getElementById('errorBox').classList.remove('visible');
-    }
-
-    function clearMessages() {
-      document.getElementById('errorBox').classList.remove('visible');
-      document.getElementById('successBox').classList.remove('visible');
-    }
-
-    async function startDownload(type) {
-      const url = document.getElementById('urlInput').value.trim();
-      const quality = document.getElementById('qualitySelect').value;
-
-      clearMessages();
-
-      if (!url) {
-        showError('Please paste a YouTube URL.');
-        return;
-      }
-      if (!isValidYouTubeUrl(url)) {
-        showError('That doesn\'t look like a valid YouTube URL. Try youtube.com or youtu.be links.');
-        return;
-      }
-
-      setLoading(true, type);
-
-      try {
-        const endpoint = type === 'video' ? '/api/download/video' : '/api/download/audio';
-        const body = type === 'video' ? { url, quality } : { url };
-
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-
-        if (!response.ok) {
-          let errMsg = `Server error (${response.status}).`;
-          try {
-            const data = await response.json();
-            if (data && data.error) errMsg = data.error;
-          } catch { /* ignore parse errors */ }
-          throw new Error(errMsg);
-        }
-
-        // Extract filename from Content-Disposition header
-        const disposition = response.headers.get('Content-Disposition') || '';
-        const match = disposition.match(/filename="?([^";\n]+)"?/);
-        const fallback = type === 'video' ? 'video.mp4' : 'audio.mp3';
-        const filename = match ? match[1] : fallback;
-
-        // Buffer the entire response as a blob, then trigger download
-        const blob = await response.blob();
-        const blobUrl = URL.createObjectURL(blob);
-
-        const anchor = document.createElement('a');
-        anchor.href = blobUrl;
-        anchor.download = filename;
-        document.body.appendChild(anchor);
-        anchor.click();
-        document.body.removeChild(anchor);
-
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
-
-        showSuccess(filename);
-      } catch (err) {
-        showError(err.message || 'An unexpected error occurred. Check the server logs.');
-      } finally {
-        setLoading(false, type);
-      }
-    }
-
-    // Allow pressing Enter in the URL field to trigger video download
-    document.getElementById('urlInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') startDownload('video');
-    });
-
-    // ── Preview ──────────────────────────────────────────────────────────────
-
-    function extractVideoId(url) {
-      try {
-        const parsed = new URL(url);
-        if (parsed.hostname === 'youtu.be') return parsed.pathname.slice(1).split('?')[0];
-        if (parsed.pathname.startsWith('/shorts/')) return parsed.pathname.split('/')[2];
-        return parsed.searchParams.get('v') || null;
-      } catch {
-        return null;
-      }
-    }
-
-    function showPreview(videoId) {
-      const preview = document.getElementById('preview');
-      const thumb = document.getElementById('previewThumb');
-      const titleEl = document.getElementById('previewTitle');
-
-      // Show thumbnail immediately using YouTube's CDN — no server needed
-      thumb.src = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
-      // Fall back to hqdefault if maxresdefault doesn't exist for this video
-      thumb.onerror = () => { thumb.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`; thumb.onerror = null; };
-
-      titleEl.textContent = 'Fetching title...';
-      titleEl.classList.add('loading');
-      preview.classList.add('visible');
-    }
-
-    function hidePreview() {
-      document.getElementById('preview').classList.remove('visible');
-    }
-
-    let infoAbortController = null;
-    let debounceTimer = null;
-
-    function onUrlInput() {
-      const url = document.getElementById('urlInput').value.trim();
-      clearTimeout(debounceTimer);
-
-      if (!isValidYouTubeUrl(url)) {
-        hidePreview();
-        return;
-      }
-
-      const videoId = extractVideoId(url);
-      if (!videoId) { hidePreview(); return; }
-
-      // Show thumbnail instantly, then fetch title after short debounce
-      showPreview(videoId);
-
-      debounceTimer = setTimeout(async () => {
-        if (infoAbortController) infoAbortController.abort();
-        infoAbortController = new AbortController();
-
-        try {
-          const res = await fetch(`/api/info?url=${encodeURIComponent(url)}`, {
-            signal: infoAbortController.signal,
-          });
-          const data = await res.json();
-          const titleEl = document.getElementById('previewTitle');
-          if (data.title) {
-            titleEl.textContent = data.title;
-            titleEl.classList.remove('loading');
-          } else if (data.error) {
-            titleEl.textContent = data.error;
-          }
-        } catch (err) {
-          if (err.name !== 'AbortError') {
-            document.getElementById('previewTitle').textContent = 'Could not fetch title.';
-          }
-        }
-      }, 600);
-    }
-
-    document.getElementById('urlInput').addEventListener('input', onUrlInput);
-    document.getElementById('urlInput').addEventListener('paste', () => setTimeout(onUrlInput, 0));
-  </script>
+  <script type="module" src="/js/youtube-page.js"></script>
 </body>
 </html>
